@@ -1,0 +1,383 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.qb-wrap{padding:1.5rem 0}
+.header{margin-bottom:1.5rem}
+.header h1{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.header p{font-size:13px;color:var(--color-text-secondary)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.filter-btn{padding:5px 14px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:20px;background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all 0.15s}
+.filter-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary);font-weight:500}
+.progress-bar{background:var(--color-background-secondary);border-radius:4px;height:6px;margin-bottom:1.25rem;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:#534AB7;transition:width 0.4s ease}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.stat-num{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.stat-num.correct{color:#0F6E56}
+.stat-num.wrong{color:#A32D2D}
+.question-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.q-meta{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 10px;border-radius:12px;font-weight:500}
+.badge-ta1{background:#EEEDFE;color:#3C3489}
+.badge-ta2{background:#E1F5EE;color:#085041}
+.badge-ta6{background:#FAEEDA;color:#633806}
+.badge-mc{background:#E6F1FB;color:#0C447C}
+.badge-short{background:#FAECE7;color:#712B13}
+.badge-long{background:#FBEAF0;color:#72243E}
+.q-text{font-size:15px;color:var(--color-text-primary);line-height:1.6;margin-bottom:1rem;font-weight:500}
+.q-scenario{font-size:13px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-left:3px solid var(--color-border-secondary);padding:8px 12px;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;margin-bottom:1rem;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem}
+.option{padding:10px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;font-size:14px;color:var(--color-text-primary);background:var(--color-background-primary);text-align:left;transition:all 0.15s;line-height:1.4}
+.option:hover:not(:disabled){background:var(--color-background-secondary);border-color:var(--color-border-secondary)}
+.option.correct{background:#EAF3DE;border-color:#3B6D11;color:#173404}
+.option.wrong{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.option:disabled{cursor:default}
+.text-input{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:14px;color:var(--color-text-primary);background:var(--color-background-primary);resize:vertical;min-height:80px;line-height:1.5;font-family:var(--font-sans)}
+.text-input.long{min-height:160px}
+.submit-btn{margin-top:8px;padding:8px 20px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.submit-btn:hover{background:var(--color-background-secondary)}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:var(--border-radius-md);font-size:13px;line-height:1.6}
+.feedback.correct{background:#EAF3DE;color:#173404}
+.feedback.wrong{background:#FCEBEB;color:#501313}
+.feedback.info{background:#E6F1FB;color:#042C53}
+.feedback strong{font-weight:500}
+.mark-info{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.nav{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;align-items:center}
+.nav button{padding:8px 18px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.nav button:hover{background:var(--color-background-secondary)}
+.nav button:disabled{opacity:0.4;cursor:default}
+.q-counter{font-size:13px;color:var(--color-text-secondary);margin-left:auto}
+.empty{text-align:center;padding:3rem 1rem;color:var(--color-text-secondary);font-size:14px}
+.reset-btn{padding:8px 18px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;margin-left:auto}
+.reset-btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">OCR AAQ F161 Question Bank — TA1, TA2 and TA6 revision questions</h2>
+
+<div class="qb-wrap">
+  <div class="header">
+    <h1>OCR AAQ Application Development — F161 Question Bank</h1>
+    <p>Unit F161: Developing Application Software &nbsp;·&nbsp; TA1, TA2 &amp; TA6 &nbsp;·&nbsp; H029/H129</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-label">Attempted</div></div>
+    <div class="stat"><div class="stat-num correct" id="s-correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat"><div class="stat-num wrong" id="s-wrong">0</div><div class="stat-label">Incorrect</div></div>
+    <div class="stat"><div class="stat-num" id="s-pct">—</div><div class="stat-label">Score</div></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+  <div class="controls">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="TA1">TA1 — Platforms &amp; Devices</button>
+    <button class="filter-btn" data-filter="TA2">TA2 — Data &amp; Flow</button>
+    <button class="filter-btn" data-filter="TA6">TA6 — Legal</button>
+    <button class="filter-btn" data-filter="mc">Multiple choice</button>
+    <button class="filter-btn" data-filter="short">Short answer</button>
+    <button class="filter-btn" data-filter="long">Extended answer</button>
+    <button class="reset-btn" id="resetBtn">↺ Reset scores</button>
+  </div>
+
+  <div id="q-container"></div>
+
+  <div class="nav">
+    <button id="prevBtn" disabled>← Previous</button>
+    <button id="nextBtn">Next →</button>
+    <span class="q-counter" id="q-counter"></span>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ——— TA1: Application Software Considerations ———
+  {id:1,ta:"TA1",type:"mc",
+   text:"Which of the following best describes a native application?",
+   options:["An app that runs inside a web browser","An app built specifically for one operating system or platform","An app that works on any device without installation","An app that requires a constant internet connection"],
+   answer:1,
+   explanation:"A native app is built specifically for a particular platform (e.g. iOS or Android) using platform-specific tools. This means it can fully use device hardware features and generally performs better than web apps."},
+  {id:2,ta:"TA1",type:"mc",
+   text:"A developer is choosing a storage location for user preferences in a mobile app. Which storage type keeps data available even after the app is closed?",
+   options:["RAM","Cache memory","Local persistent storage","CPU registers"],
+   answer:2,
+   explanation:"Local persistent storage (such as a device's internal storage or a SQLite database) retains data after the app closes, unlike RAM or cache which are volatile."},
+  {id:3,ta:"TA1",type:"mc",
+   text:"Which of the following is an advantage of a web application over a native application?",
+   options:["Faster performance","Works offline without any configuration","No installation required — accessible via a browser","Full access to all device hardware"],
+   answer:2,
+   explanation:"Web apps run in a browser and require no installation, making them platform-independent. However, they typically have less access to hardware and may perform slower than native apps."},
+  {id:4,ta:"TA1",type:"mc",
+   text:"Cloud storage differs from local storage primarily because it:",
+   options:["Is faster to access","Stores data on remote servers via the internet","Only works on desktop devices","Encrypts all data automatically"],
+   answer:1,
+   explanation:"Cloud storage keeps data on remote servers, which means it can be accessed from multiple devices and is not tied to a single piece of hardware. Access depends on an internet connection."},
+  {id:5,ta:"TA1",type:"short",
+   text:"State two types of devices that an application developer might need to consider when developing software, and for each give one reason why the device affects development decisions.",
+   marks:4,
+   modelAnswer:"Any two from: Mobile/smartphone — small screen size means UI must be responsive/touch-friendly; Tablet — larger screen but often touch-only so no hover states; Desktop/laptop — larger display and typically more processing power allowing richer features; Wearable (e.g. smartwatch) — very limited screen and input so only minimal UI; Server — no display, so designed to run headlessly/process requests; Smart TV — remote-control navigation means no mouse/keyboard input. Award 1 mark per valid device + 1 mark per valid reason (max 4 marks)."},
+  {id:6,ta:"TA1",type:"short",
+   text:"Explain the difference between a hybrid application and a native application.",
+   marks:3,
+   modelAnswer:"A native application is built specifically for one platform (e.g. iOS or Android) using platform-specific languages and tools (1 mark). A hybrid application is built using web technologies (HTML, CSS, JavaScript) wrapped in a native container so it can run on multiple platforms from a single codebase (1 mark). Native apps generally have better performance and hardware access, while hybrid apps are quicker to develop across platforms (1 mark)."},
+  {id:7,ta:"TA1",type:"long",
+   scenario:"A start-up is building a fitness tracking application. They are deciding whether to store user workout data locally on the device or in the cloud.",
+   text:"Discuss the factors the developer should consider when choosing between local and cloud storage for this application. In your answer, refer to advantages and disadvantages of each approach.",
+   marks:8,
+   modelAnswer:"Local storage advantages: data is accessible offline (important if users exercise in areas with no signal); no ongoing server costs; data does not leave the device (privacy benefit). Local disadvantages: data is lost if the device is lost/damaged; cannot sync across multiple devices; storage is limited by device capacity.\n\nCloud storage advantages: data is backed up automatically; accessible from any device (laptop, tablet, phone); easier to share data with a coach or other apps via API; can store large amounts of data. Cloud disadvantages: requires internet connection; ongoing hosting costs; user data is held by a third party (GDPR/privacy concerns); potential latency.\n\nFor a fitness app, the developer might choose a hybrid approach — storing recent workouts locally for offline access and syncing to the cloud when a connection is available. Award marks for clear comparison, specific examples relevant to the scenario, and structured argument. AO1: knowledge of storage types (2); AO2: application to scenario (3); AO3: evaluation/judgement (3)."},
+  {id:8,ta:"TA1",type:"mc",
+   text:"Which application type is most suitable for deployment across multiple operating systems without writing separate codebases?",
+   options:["Native app","Web app","Embedded app","Firmware"],
+   answer:1,
+   explanation:"Web apps run inside a browser and are therefore largely platform-independent. A single codebase can serve users on Windows, macOS, iOS, and Android."},
+
+  // ——— TA2: Data & Flow in Application Software ———
+  {id:9,ta:"TA2",type:"mc",
+   text:"Which data type would be most appropriate to store a product price such as £19.99?",
+   options:["Integer","Boolean","Float / Real","Character"],
+   answer:2,
+   explanation:"A float (real number) is used for decimal values. An integer can only store whole numbers, so £19.99 would need to be stored as a float/real."},
+  {id:10,ta:"TA2",type:"mc",
+   text:"A data flow diagram (DFD) uses a rectangle to represent:",
+   options:["A data store","A process","An external entity","A data flow arrow"],
+   answer:2,
+   explanation:"In a DFD, rectangles (or squares) represent external entities — people, organisations or other systems that sit outside the scope of the system being modelled."},
+  {id:11,ta:"TA2",type:"mc",
+   text:"Data 'in transit' refers to data that is:",
+   options:["Stored in a database","Being processed by the CPU","Being transmitted across a network","Backed up to an archive"],
+   answer:2,
+   explanation:"Data in transit (also called data in motion) is data actively moving from one location to another — for example, being sent over the internet or a local network. This is distinct from data at rest (stored) or data in use (being processed)."},
+  {id:12,ta:"TA2",type:"mc",
+   text:"Which of the following is an example of structured data?",
+   options:["A social media post","A photograph","A record in a relational database table","An audio recording"],
+   answer:2,
+   explanation:"Structured data is organised into a defined format with clear fields, such as rows and columns in a relational database. Social media posts, photos and audio are unstructured data."},
+  {id:13,ta:"TA2",type:"mc",
+   text:"What does the acronym JSON stand for?",
+   options:["Java Syntax Object Notation","JavaScript Object Notation","Joint Standard Output Notation","Java Sequential Object Network"],
+   answer:1,
+   explanation:"JSON (JavaScript Object Notation) is a lightweight, text-based data format commonly used to exchange data between a server and a web application. Despite the name, it is language-independent."},
+  {id:14,ta:"TA2",type:"short",
+   text:"Describe what is meant by 'data in use' and give one example of how this differs from 'data at rest'.",
+   marks:3,
+   modelAnswer:"Data in use is data that is actively being processed or accessed by an application — for example, a variable holding a user's name while a form is being completed (1 mark). Data at rest is data stored passively — for example, the same name stored in a database on a server (1 mark). A key difference is that data in use resides in RAM or CPU registers and is highly vulnerable if the device is compromised, whereas data at rest can be protected with disk encryption (1 mark)."},
+  {id:15,ta:"TA2",type:"short",
+   text:"A developer uses a data flow diagram (DFD) during the design phase of a project. Explain two benefits of creating a DFD before writing any code.",
+   marks:4,
+   modelAnswer:"A DFD makes data flows visible so all stakeholders (including non-technical clients) can verify that the system design meets requirements before costly coding begins (1 mark + development 1 mark). It also helps identify where data is stored and where it moves, making it easier to spot potential security or integrity issues early in the design process (1 mark + development 1 mark)."},
+  {id:16,ta:"TA2",type:"short",
+   text:"State three different data types used in application development and give an example value for each.",
+   marks:3,
+   modelAnswer:"Integer — e.g. 42; Float/Real — e.g. 3.14; Boolean — e.g. True/False; String — e.g. 'Hello'; Character — e.g. 'A'; Date/Time — e.g. 09/06/2026. Award 1 mark per correct data type + example pair (max 3 marks)."},
+  {id:17,ta:"TA2",type:"long",
+   scenario:"A hospital is developing a patient management system. The system will store patient records, process appointment bookings and send appointment reminders by email.",
+   text:"Explain the different states that patient data will pass through in this system. In your answer, discuss the security considerations that apply to each state.",
+   marks:8,
+   modelAnswer:"Data at rest: patient records stored in the database. Security: should be encrypted at rest (e.g. AES-256); access controls/permissions should limit who can read records; regular backups protect against data loss; must comply with GDPR — stored only as long as necessary.\n\nData in transit: when appointment reminders are sent by email, or when data moves between application layers (e.g. web server to database). Security: should use TLS/HTTPS to encrypt transmission; email reminders should contain minimal personal data; risk of interception if unencrypted.\n\nData in use: when the system is actively processing a booking — data is loaded into RAM and being manipulated. Security: application must authenticate users before displaying patient data; session management to prevent unauthorised access; audit logs of who accessed what.\n\nAward marks for: identification of all three states (3); relevant security measures per state (3); quality of explanation/application to scenario (2)."},
+  {id:18,ta:"TA2",type:"mc",
+   text:"Which file format is most commonly used to exchange structured data between a web API and a client application?",
+   options:["MP4","CSV","JSON","BMP"],
+   answer:2,
+   explanation:"JSON is the dominant format for web APIs because it is lightweight, human-readable and directly parseable by JavaScript. CSV can also be used but is less flexible for nested data structures."},
+
+  // ——— TA6: Legal Considerations ———
+  {id:19,ta:"TA6",type:"mc",
+   text:"Under the UK General Data Protection Regulation (UK GDPR), which of the following is NOT a lawful basis for processing personal data?",
+   options:["Consent of the data subject","Legitimate interests of the controller","The data is publicly available online","Performance of a contract"],
+   answer:2,
+   explanation:"Under UK GDPR, 'the data is publicly available' is not in itself a lawful basis. The six lawful bases are: consent, contract, legal obligation, vital interests, public task, and legitimate interests. Data being public does not automatically permit its use."},
+  {id:20,ta:"TA6",type:"mc",
+   text:"A developer copies open-source code released under the MIT licence into their commercial app. Under the MIT licence, they must:",
+   options:["Pay a royalty fee to the original author","Include the original copyright notice and licence in their software","Release their entire application as open source","Obtain written permission before each use"],
+   answer:1,
+   explanation:"The MIT licence permits use in commercial software but requires the original copyright notice and licence text to be included in the distributed software. It does not require the source code to be shared."},
+  {id:21,ta:"TA6",type:"mc",
+   text:"The Computer Misuse Act 1990 makes it a criminal offence to:",
+   options:["Fail to back up data","Use a computer for personal tasks at work","Access a computer system without authorisation","Store personal data without a privacy notice"],
+   answer:2,
+   explanation:"The Computer Misuse Act 1990 created offences including unauthorised access to computer material (section 1), unauthorised access with intent to commit further offences (section 2), and unauthorised modification of computer material (section 3)."},
+  {id:22,ta:"TA6",type:"mc",
+   text:"Which piece of legislation primarily governs how developers must handle the personal data of users in the UK?",
+   options:["Copyright, Designs and Patents Act 1988","Computer Misuse Act 1990","UK General Data Protection Regulation (UK GDPR) / Data Protection Act 2018","Equality Act 2010"],
+   answer:2,
+   explanation:"The UK GDPR (implemented through the Data Protection Act 2018) governs the collection, storage, processing and sharing of personal data. Developers must comply with its principles when building applications that handle user data."},
+  {id:23,ta:"TA6",type:"mc",
+   text:"A software company owns code they wrote internally. This code is protected by which form of intellectual property?",
+   options:["Patent","Trademark","Copyright","Trade secret registration"],
+   answer:2,
+   explanation:"Original software code is automatically protected by copyright as soon as it is created. Copyright gives the creator exclusive rights to copy, distribute or modify the work without needing to register. Patents protect inventions; trademarks protect brand identity."},
+  {id:24,ta:"TA6",type:"short",
+   text:"State two principles of the UK GDPR that a developer must consider when designing an application that collects user data.",
+   marks:4,
+   modelAnswer:"Any two from: Data minimisation — only collect data that is necessary for the stated purpose (1 mark + explanation 1 mark); Purpose limitation — data collected for one purpose must not be used for another without consent (1+1); Storage limitation — data must not be kept longer than necessary (1+1); Accuracy — data must be kept up to date and accurate (1+1); Security/integrity — appropriate technical measures must protect data from breach (1+1); Lawfulness/transparency — users must be told how their data is used (1+1)."},
+  {id:25,ta:"TA6",type:"short",
+   text:"Explain the difference between open-source software and proprietary software in terms of the legal rights granted to users.",
+   marks:4,
+   modelAnswer:"Open-source software makes its source code publicly available and grants users the right to view, modify and distribute the code, usually under a licence such as MIT, GPL or Apache (1+1 marks). Proprietary software keeps its source code private and the user is only granted a licence to use the compiled software under specific terms — they cannot modify, reverse engineer or redistribute it (1+1 marks)."},
+  {id:26,ta:"TA6",type:"long",
+   scenario:"A small business is building a customer loyalty app that collects users' names, email addresses, purchase history and location data. The app is developed by a freelance developer.",
+   text:"Discuss the legal responsibilities of the business and the developer in relation to data protection and intellectual property. In your answer, refer to relevant legislation.",
+   marks:8,
+   modelAnswer:"Data protection responsibilities: The business is the data controller — they determine the purpose and means of processing personal data and must comply with UK GDPR/DPA 2018. They must have a lawful basis for each type of data (e.g. consent for location tracking), provide a clear privacy notice, ensure data is stored securely and only as long as necessary, and allow users to exercise rights (access, erasure, etc.).\n\nThe developer, if processing data on behalf of the business, acts as a data processor and must process data only as instructed by the controller. A data processing agreement should be in place.\n\nLocation data is sensitive — the business must ensure explicit consent and consider whether it is strictly necessary (data minimisation principle).\n\nIntellectual property: Under the Copyright, Designs and Patents Act 1988, code created by a freelancer is typically owned by the freelancer unless a contract assigns copyright to the business. The business should ensure a written contract that transfers intellectual property rights to them. If the developer uses open-source libraries, the relevant licences (e.g. GPL, MIT) must be complied with — some licences may impose conditions on commercial use or distribution.\n\nAward marks for: GDPR principles applied to scenario (3); identification of controller/processor roles (1); IP/copyright considerations (2); quality of discussion and use of legislation names (2)."},
+  {id:27,ta:"TA6",type:"short",
+   text:"A developer discovers a security vulnerability in a competitor's web application. Describe one action they are legally permitted to take and one action that would be unlawful under the Computer Misuse Act 1990.",
+   marks:4,
+   modelAnswer:"Legal action: They could responsibly disclose the vulnerability to the company without exploiting it, or report it to a relevant authority (1 mark) — this is lawful because they are not accessing the system without authorisation (1 mark). Unlawful action: Accessing the competitor's system to view or copy data, even to prove the vulnerability exists, would constitute unauthorised access under section 1 of the Computer Misuse Act 1990 (1 mark) — the fact that they believe there is a security flaw does not give them permission to access the system (1 mark)."},
+  {id:28,ta:"TA6",type:"mc",
+   text:"Under the Copyright, Designs and Patents Act 1988, who automatically owns the copyright in software written by an employee during the course of their employment?",
+   options:["The employee who wrote the code","The employer","The client the software is built for","Copyright must be registered to exist"],
+   answer:1,
+   explanation:"Under the CDPA 1988, when an employee creates a work in the course of their employment, the copyright belongs to the employer, not the employee. Freelancers retain copyright unless a contract assigns it otherwise."},
+];
+
+const state = {
+  filter: 'all',
+  current: 0,
+  answered: {},
+  scores: {}
+};
+
+function getFiltered() {
+  return ALL_QUESTIONS.filter(q => {
+    if (state.filter === 'all') return true;
+    if (state.filter === 'mc' || state.filter === 'short' || state.filter === 'long') return q.type === state.filter;
+    return q.ta === state.filter;
+  });
+}
+
+function updateStats() {
+  const ids = getFiltered().map(q=>q.id);
+  const attempted = ids.filter(id => id in state.scores).length;
+  const correct = ids.filter(id => state.scores[id] === 'correct').length;
+  const wrong = ids.filter(id => state.scores[id] === 'wrong').length;
+  document.getElementById('s-total').textContent = attempted;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  document.getElementById('s-pct').textContent = attempted > 0 ? Math.round(correct/attempted*100)+'%' : '—';
+  const pct = ids.length > 0 ? Math.round(attempted/ids.length*100) : 0;
+  document.getElementById('prog').style.width = pct+'%';
+}
+
+function renderQuestion() {
+  const qs = getFiltered();
+  const container = document.getElementById('q-container');
+  document.getElementById('q-counter').textContent = qs.length > 0 ? `Question ${state.current+1} of ${qs.length}` : '';
+  document.getElementById('prevBtn').disabled = state.current === 0;
+  document.getElementById('nextBtn').disabled = state.current >= qs.length - 1;
+
+  if (qs.length === 0) {
+    container.innerHTML = '<div class="empty">No questions match this filter.</div>';
+    return;
+  }
+
+  const q = qs[state.current];
+  const answered = state.answered[q.id];
+
+  const taBadge = `<span class="badge badge-${q.ta.toLowerCase()}">${q.ta}</span>`;
+  const typeBadge = q.type === 'mc' ? '<span class="badge badge-mc">Multiple choice</span>'
+    : q.type === 'short' ? '<span class="badge badge-short">Short answer</span>'
+    : '<span class="badge badge-long">Extended answer</span>';
+  const marksBadge = q.marks ? `<span style="font-size:11px;color:var(--color-text-secondary)">${q.marks} marks</span>` : '';
+
+  let bodyHTML = '';
+
+  if (q.scenario) {
+    bodyHTML += `<div class="q-scenario"><strong>Scenario:</strong> ${q.scenario}</div>`;
+  }
+  bodyHTML += `<div class="q-text">${q.text}</div>`;
+
+  if (q.type === 'mc') {
+    bodyHTML += '<div class="options">';
+    q.options.forEach((opt, i) => {
+      let cls = 'option';
+      if (answered !== undefined) {
+        if (i === q.answer) cls += ' correct';
+        else if (i === answered && answered !== q.answer) cls += ' wrong';
+      }
+      bodyHTML += `<button class="${cls}" ${answered !== undefined ? 'disabled' : ''} data-i="${i}">${String.fromCharCode(65+i)}. ${opt}</button>`;
+    });
+    bodyHTML += '</div>';
+    if (answered !== undefined) {
+      const isCorrect = answered === q.answer;
+      bodyHTML += `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}"><strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${q.explanation}</div>`;
+    }
+  } else {
+    const val = state.answered[q.id] || '';
+    bodyHTML += `<textarea class="text-input ${q.type === 'long' ? 'long' : ''}" id="ta-${q.id}" placeholder="Write your answer here...">${val}</textarea>`;
+    if (answered === undefined) {
+      bodyHTML += `<button class="submit-btn" id="submitTxt">Mark my answer</button>`;
+    } else {
+      bodyHTML += `<div class="feedback info"><strong>Model answer / mark scheme:</strong><br><br>${q.modelAnswer.replace(/\n/g,'<br>')}</div>`;
+      bodyHTML += `<div style="margin-top:10px;display:flex;gap:8px"><button class="submit-btn" id="markCorrect" style="border-color:#3B6D11;color:#173404">✓ I got it right</button><button class="submit-btn" id="markWrong" style="border-color:#A32D2D;color:#501313">✗ I need more practice</button></div>`;
+    }
+  }
+
+  container.innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">${taBadge}${typeBadge}${marksBadge}</div>
+      ${bodyHTML}
+    </div>`;
+
+  if (q.type === 'mc' && answered === undefined) {
+    container.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.i);
+        state.answered[q.id] = i;
+        state.scores[q.id] = i === q.answer ? 'correct' : 'wrong';
+        updateStats();
+        renderQuestion();
+      });
+    });
+  }
+
+  if ((q.type === 'short' || q.type === 'long') && answered === undefined) {
+    const sb = document.getElementById('submitTxt');
+    if (sb) sb.addEventListener('click', () => {
+      const val = document.getElementById('ta-'+q.id).value.trim();
+      if (!val) return;
+      state.answered[q.id] = val;
+      updateStats();
+      renderQuestion();
+    });
+  }
+
+  if (document.getElementById('markCorrect')) {
+    document.getElementById('markCorrect').addEventListener('click', () => {
+      state.scores[q.id] = 'correct'; updateStats(); renderQuestion();
+    });
+    document.getElementById('markWrong').addEventListener('click', () => {
+      state.scores[q.id] = 'wrong'; updateStats(); renderQuestion();
+    });
+  }
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  if (!btn.id) btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.filter = btn.dataset.filter;
+    state.current = 0;
+    updateStats();
+    renderQuestion();
+  });
+});
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (state.current > 0) { state.current--; renderQuestion(); }
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const qs = getFiltered();
+  if (state.current < qs.length - 1) { state.current++; renderQuestion(); }
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all scores and answers?')) {
+    state.answered = {}; state.scores = {}; state.current = 0;
+    updateStats(); renderQuestion();
+  }
+});
+
+updateStats();
+renderQuestion();
+</script>
